@@ -1,0 +1,29 @@
+{
+    "KNN": {
+        "clf__n_neighbors": 51,
+        "clf__p": 2,
+        "clf__weights": "uniform"
+    },
+    "Naive Bayes": {
+        "clf__var_smoothing": 1.0
+    },
+    "Decision Tree": {
+        "clf__max_depth": 5,
+        "clf__min_samples_leaf": 1,
+        "clf__min_samples_split": 2
+    },
+    "Random Forest": {
+        "clf__max_depth": 10,
+        "clf__min_samples_leaf": 10,
+        "clf__n_estimators": 200
+    },
+    "Logistic Regression": {
+        "clf__C": 10,
+        "clf__class_weight": null
+    },
+    "SVM": {
+        "clf__C": 0.1,
+        "clf__gamma": 0.01,
+        "clf__kernel": "rbf"
+    }
+}
