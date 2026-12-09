@@ -425,3 +425,135 @@ The classifier demonstrated relatively strong robustness against numerical noise
 - `results/tasneem/distribution_shift_cost.png`
 
 **Execution status:** All robustness scenarios completed successfully. The selected model and decision threshold remained unchanged.
+
+## Error Analysis – Final Random Forest Classifier (Tasneem)
+
+### Objective
+
+Identify customer segments associated with classification errors and investigate the limitations of the selected classifier on the holdout test set.
+
+### Methodology
+
+- Selected classifier: Random Forest.
+- Fixed decision threshold: 0.18.
+- Holdout test set: 1,409 customers.
+- Model configuration remained unchanged from Experiments 4 and 5.
+- Prediction outcomes were divided into true positives, true negatives, false positives, and false negatives.
+- Subgroup analysis was performed using contract type, tenure, monthly charges, internet service, technical support, and payment method.
+- False positive rates and false negative rates were calculated separately for each subgroup.
+
+### Overall Classification Results
+
+| Prediction Outcome | Count |
+|---|---:|
+| True Positives | 330 |
+| True Negatives | 628 |
+| False Positives | 407 |
+| False Negatives | 44 |
+
+The results were consistent with the clean test evaluation performed in Experiment 5.
+
+### Error Analysis by Contract Type
+
+| Contract | Customers | FP | FN | FPR | FNR |
+|---|---:|---:|---:|---:|---:|
+| Month-to-month | 773 | 346 | 18 | 0.7793 | 0.0547 |
+| One year | 300 | 55 | 17 | 0.2083 | 0.4722 |
+| Two year | 336 | 6 | 9 | 0.0183 | 1.0000 |
+
+Month-to-month customers exhibited a high false positive rate but a relatively low false negative rate.
+
+The model failed to identify all nine actual churners with two-year contracts. However, the small number of churners in this subgroup limits the reliability of general conclusions.
+
+### Error Analysis by Tenure
+
+| Tenure | Customers | FPR | FNR |
+|---|---:|---:|---:|
+| 0–12 months | 449 | 0.7009 | 0.0512 |
+| 13–24 months | 206 | 0.5890 | 0.0500 |
+| 25–48 months | 304 | 0.3625 | 0.2344 |
+| 49–72 months | 450 | 0.1687 | 0.4286 |
+
+False positive rates decreased as customer tenure increased, while false negative rates generally increased.
+
+The classifier was more successful at detecting churn among relatively new customers than among long-term customers.
+
+### Error Analysis by Monthly Charges
+
+| Monthly Charges | Customers | FPR | FNR |
+|---|---:|---:|---:|
+| Low (35 or below) | 349 | 0.1336 | 0.2857 |
+| Medium (above 35 to 70) | 362 | 0.4307 | 0.1591 |
+| High (above 70) | 698 | 0.5463 | 0.0738 |
+
+Customers with higher monthly charges exhibited higher false positive rates and lower false negative rates.
+
+### Additional Subgroup Findings
+
+| Customer Segment | FPR | FNR |
+|---|---:|---:|
+| Fiber optic internet | 0.7008 | 0.0516 |
+| No internet service | 0.0836 | 0.4800 |
+| No technical support | 0.6973 | 0.0415 |
+| Technical support available | 0.2836 | 0.3333 |
+| Electronic check payment | 0.7239 | 0.0583 |
+
+Several customer segments exhibited high false positive rates. These characteristics may overlap, and their individual causal effects cannot be established through descriptive subgroup analysis.
+
+### Numerical Feature Analysis
+
+| Prediction Outcome | Mean Tenure | Mean Monthly Charges | Mean Churn Score |
+|---|---:|---:|---:|
+| TP | 13.6697 | 74.1300 | 0.5280 |
+| TN | 46.4554 | 52.8633 | 0.0648 |
+| FP | 23.6806 | 73.4353 | 0.3853 |
+| FN | 37.4091 | 62.5455 | 0.1153 |
+
+False-negative customers had substantially longer average tenure than correctly identified churners.
+
+False-positive customers had average monthly charges similar to true-positive customers. This indicates that some correctly and incorrectly classified customers share similar characteristics.
+
+### Score Distribution Analysis
+
+The predicted churn score distributions demonstrated overlap between true-positive and false-positive customers, as well as between true-negative and false-negative customers.
+
+The selected threshold of 0.18 prioritizes churn detection under the assumed asymmetric classification costs. However, this results in a substantial number of false-positive predictions.
+
+The predicted scores should not be interpreted as independently validated, calibrated churn probabilities.
+
+### Limitations
+
+- Subgroup analysis identifies associations rather than causal relationships.
+- Some customer segments contain relatively few churners.
+- Customer characteristics may be correlated.
+- Tenure and monthly charge intervals were selected for descriptive analysis.
+- Error costs are based on assumed business values.
+- Findings are specific to the evaluated holdout dataset.
+- No model parameters or thresholds were modified based on test results.
+
+### Future Improvements
+
+- Investigate additional features related to long-term customer dissatisfaction.
+- Collect more churn examples from underrepresented customer segments.
+- Investigate probability calibration using appropriate validation data.
+- Evaluate subgroup-specific decision strategies using new validation and test datasets.
+- Monitor customer population changes after deployment.
+
+### Conclusion
+
+The error analysis revealed that classification performance varies considerably across customer segments. The selected Random Forest classifier demonstrated strong churn detection among customers with short tenure and month-to-month contracts but weaker detection among customers with long tenure and long-term contracts.
+
+These findings provide practical guidance for future improvements without compromising the independence of the completed holdout evaluation.
+
+### Output Files
+
+- `results/tasneem/error_group_summary.csv`
+- `results/tasneem/error_numeric_summary.csv`
+- `results/tasneem/error_by_contract.png`
+- `results/tasneem/error_by_tenure_group.png`
+- `results/tasneem/error_by_charge_group.png`
+- `results/tasneem/error_score_distribution.png`
+
+Individual prediction and error records were also generated locally for detailed analysis.
+
+**Execution status:** Error analysis completed successfully. The selected classifier and decision threshold remained unchanged.
