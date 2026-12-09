@@ -557,3 +557,67 @@ These findings provide practical guidance for future improvements without compro
 Individual prediction and error records were also generated locally for detailed analysis.
 
 **Execution status:** Error analysis completed successfully. The selected classifier and decision threshold remained unchanged.
+
+## Final Model Export and Verification (Tasneem)
+
+### Objective
+
+Export the selected Random Forest classifier and its optimized decision threshold for integration into the customer churn decision support application.
+
+### Final Configuration
+
+- Classifier: Random Forest.
+- Number of estimators: 200.
+- Maximum depth: 10.
+- Minimum samples per leaf: 10.
+- Random seed: 42.
+- Decision threshold: 0.18.
+- Development samples: 4,507.
+- Holdout test samples: 1,409.
+
+The complete preprocessing and classification pipeline was saved without changing the previously selected model configuration or decision threshold.
+
+### Verification Results
+
+| Verification | Status |
+|---|---|
+| Validation reproducibility | Passed |
+| Holdout test reproducibility | Passed |
+| Model serialization | Passed |
+| Model reloading | Passed |
+| Prediction consistency | Passed |
+| Threshold consistency | Passed |
+| Single-customer prediction | Passed |
+
+### Final Test Performance
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 0.6799 |
+| Precision | 0.4478 |
+| Recall | 0.8824 |
+| F1-score | 0.5941 |
+| ROC-AUC | 0.8422 |
+| True Negatives | 628 |
+| False Positives | 407 |
+| False Negatives | 44 |
+| True Positives | 330 |
+| Total classification cost | 627 |
+| Cost per customer | 0.4450 |
+
+### Deployment Considerations
+
+The exported pipeline includes the preprocessing transformations and trained classifier, allowing the application to process customer features directly.
+
+The application must use the optimized threshold of 0.18 instead of the default threshold of 0.5. Predicted scores must be presented as churn risk scores rather than independently validated, calibrated probabilities.
+
+The exported model size is approximately 1,275.75 KB.
+
+### Output Files
+
+- `models/model.joblib`
+- `models/threshold.json`
+- `results/tasneem/final_test_metrics.csv`
+- `src/tasneem_final_model.py`
+
+**Execution status:** Final model export and verification completed successfully. Application integration testing remains pending.

@@ -1,4 +1,8 @@
 {
-  "threshold": 0.5,
-  "note": "placeholder"
+    "model": "Random Forest",
+    "threshold": 0.18,
+    "cost_fn": 5,
+    "cost_fp": 1,
+    "score_calibrated": false,
+    "note": "Threshold selected using validation data."
 }
