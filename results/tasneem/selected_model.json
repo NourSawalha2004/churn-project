@@ -1,0 +1,11 @@
+{
+    "model": "Random Forest",
+    "threshold": 0.18,
+    "parameters": {
+        "clf__max_depth": 10,
+        "clf__min_samples_leaf": 10,
+        "clf__n_estimators": 200
+    },
+    "validation_cost_per_customer": 0.42945874001774625,
+    "validation_roc_auc": 0.8487874234566105
+}
