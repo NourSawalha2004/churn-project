@@ -261,3 +261,167 @@ Cost-sensitive threshold optimization was essential for aligning classification 
 - Individual classifier threshold curve CSV files.
 
 **Execution status:** Experiment completed successfully.
+
+## Experiment 5 – Robustness Testing (Tasneem)
+
+### Objective
+
+Evaluate the robustness of the selected Random Forest classifier under missing feature values, numerical measurement noise, and changes in customer population distribution.
+
+### Methodology
+
+- Selected classifier: Random Forest.
+- Number of estimators: 200.
+- Maximum depth: 10.
+- Minimum samples per leaf: 10.
+- Fixed decision threshold: 0.18.
+- Random seed: 42.
+- Development set: 4,507 customers.
+- Holdout test set: 1,409 customers.
+- False negative cost: 5 units.
+- False positive cost: 1 unit.
+- The selected model and threshold were fixed before accessing the holdout test set.
+- Validation performance was reproduced before testing.
+- Each perturbation scenario was repeated five times using reproducible random seeds.
+- Means and standard deviations were calculated across repeated runs.
+- No retraining or threshold adjustment was performed using test data.
+- A total of 56 evaluations were performed, including the clean test reference.
+
+### Clean Test Performance
+
+| Metric | Validation | Holdout Test |
+|---|---:|---:|
+| Accuracy | 0.6877 | 0.6799 |
+| Precision | 0.4547 | 0.4478 |
+| Recall | 0.8896 | 0.8824 |
+| F1-score | 0.6018 | 0.5941 |
+| ROC-AUC | 0.8488 | 0.8422 |
+| Cost/customer | 0.4295 | 0.4450 |
+
+### Test Confusion Matrix
+
+| Metric | Count |
+|---|---:|
+| True Negatives | 628 |
+| False Positives | 407 |
+| False Negatives | 44 |
+| True Positives | 330 |
+| Total classification cost | 627 |
+
+The classifier successfully identified 330 out of 374 actual churners. The relatively small differences between validation and test performance indicate reasonable generalization to the holdout data.
+
+### Missing Values Experiment
+
+Feature values were randomly replaced with missing values at rates of 5%, 10%, 20%, and 30%. The existing preprocessing pipeline handled missing values without retraining.
+
+| Missing Rate | Precision | Recall | F1 | ROC-AUC | Cost/customer |
+|---|---:|---:|---:|---:|---:|
+| Clean | 0.4478 | 0.8824 | 0.5941 | 0.8422 | 0.4450 |
+| 5% | 0.4367 | 0.8904 | 0.5860 | 0.8383 | 0.4504 |
+| 10% | 0.4255 | 0.8973 | 0.5772 | 0.8324 | 0.4579 |
+| 20% | 0.4016 | 0.9171 | 0.5585 | 0.8231 | 0.4728 |
+| 30% | 0.3746 | 0.9305 | 0.5342 | 0.8122 | 0.5046 |
+
+Increasing the missing-value rate reduced precision, F1-score, and ROC-AUC while increasing recall.
+
+At 30% missing values:
+
+- ROC-AUC decreased by approximately 0.0300.
+- Classification cost increased by approximately 13.40%.
+- Mean false positives increased from 407 to 581.
+- Mean false negatives decreased from 44 to 26.
+- Cost per customer was 0.5046 ± 0.0168.
+
+The increased recall was accompanied by substantially more false-positive predictions. Therefore, higher recall alone did not represent improved overall performance.
+
+### Gaussian Noise Experiment
+
+Gaussian noise was independently added to tenure, MonthlyCharges, and TotalCharges. Noise magnitude was calculated using the standard deviation of each numerical feature in the development dataset.
+
+| Noise Level | Precision | Recall | F1 | ROC-AUC | Cost/customer |
+|---|---:|---:|---:|---:|---:|
+| Clean | 0.4478 | 0.8824 | 0.5941 | 0.8422 | 0.4450 |
+| 5% | 0.4460 | 0.8840 | 0.5929 | 0.8407 | 0.4454 |
+| 10% | 0.4436 | 0.8834 | 0.5906 | 0.8389 | 0.4488 |
+| 20% | 0.4407 | 0.8834 | 0.5880 | 0.8364 | 0.4524 |
+| 30% | 0.4382 | 0.8861 | 0.5864 | 0.8337 | 0.4528 |
+
+At the highest tested noise level:
+
+- ROC-AUC decreased by approximately 0.0085.
+- Classification cost increased by approximately 1.75%.
+- Recall remained relatively stable.
+- Cost per customer was 0.4528 ± 0.0096.
+
+Random Forest demonstrated relatively strong robustness against the tested numerical noise levels.
+
+### Distribution Shift Experiment
+
+Distribution shift was simulated by resampling customers with replacement to increase the proportion of month-to-month contracts. Original customer features and corresponding target labels were preserved.
+
+The original proportion of month-to-month contracts was 54.86%.
+
+| Monthly Contract Share | Churn Rate | Recall | F1 | ROC-AUC | Cost/customer |
+|---|---:|---:|---:|---:|---:|
+| 54.86% (Clean) | 0.2654 | 0.8824 | 0.5941 | 0.8422 | 0.4450 |
+| 60% | 0.2853 | 0.8875 | 0.6015 | 0.8295 | 0.4636 |
+| 75% | 0.3350 | 0.9182 | 0.6143 | 0.8089 | 0.4958 |
+| 90% | 0.3877 | 0.9370 | 0.6240 | 0.7773 | 0.5353 |
+
+At a month-to-month contract share of 90%:
+
+- ROC-AUC decreased by approximately 0.0649.
+- Classification cost increased by approximately 20.29%.
+- Mean false positives increased to 582.2.
+- Churn prevalence increased from 26.54% to 38.77%.
+- Cost per customer was 0.5353 ± 0.0143.
+
+Although recall and F1-score increased, the model demonstrated reduced discrimination performance and higher classification costs. Changes in population composition and churn prevalence must be considered when interpreting these metrics.
+
+### Overall Robustness Comparison
+
+| Scenario | Highest Tested Level | ROC-AUC Drop | Relative Cost Increase |
+|---|---|---:|---:|
+| Gaussian Noise | 30% of development standard deviation | 0.0085 | 1.75% |
+| Missing Values | 30% | 0.0300 | 13.40% |
+| Distribution Shift | 90% monthly contracts | 0.0649 | 20.29% |
+
+Distribution shift produced the largest observed degradation in ROC-AUC and classification cost, followed by missing values. Gaussian noise produced the smallest observed degradation.
+
+### Limitations
+
+- Missing values were simulated randomly and may not represent real-world missingness mechanisms.
+- Gaussian noise represents artificial numerical measurement errors and may introduce unrealistic combinations of numerical features.
+- Distribution shift was simulated using resampling rather than independent data collected from a different population or time period.
+- Changes in churn prevalence affect the interpretation of performance metrics and classification costs.
+- Five repetitions provide a limited estimate of variability.
+- Error bars represent standard deviations across repetitions, not confidence intervals.
+- The severity levels of different robustness scenarios are not directly equivalent.
+- Business error costs are assumed rather than derived from actual financial records.
+
+### Practical Recommendations
+
+- Monitor missing feature rates before generating predictions.
+- Validate numerical inputs to reduce measurement and recording errors.
+- Monitor changes in customer contract distributions and churn prevalence.
+- Reassess model performance when substantial distribution changes occur.
+- Evaluate any future retraining or threshold adjustments using new validation data.
+
+### Conclusion
+
+The selected Random Forest classifier achieved a holdout test ROC-AUC of 0.8422 and recall of 0.8824, with an assumed classification cost of 0.4450 per customer.
+
+The classifier demonstrated relatively strong robustness against numerical noise but was more sensitive to missing feature values and changes in customer population composition. The results highlight the importance of data quality monitoring and periodic model evaluation in practical deployment.
+
+### Output Files
+
+- `results/tasneem/robustness_all_runs.csv`
+- `results/tasneem/robustness_summary.csv`
+- `results/tasneem/missing_values_performance.png`
+- `results/tasneem/missing_values_cost.png`
+- `results/tasneem/gaussian_noise_performance.png`
+- `results/tasneem/gaussian_noise_cost.png`
+- `results/tasneem/distribution_shift_performance.png`
+- `results/tasneem/distribution_shift_cost.png`
+
+**Execution status:** All robustness scenarios completed successfully. The selected model and decision threshold remained unchanged.
