@@ -8,22 +8,36 @@
 
 ```bash
 pip install -r requirements.txt
-python src/make_split.py     # مرة وحدة بس، والـ split جاهز أصلًا
-python src/smoke_test.py     # بيتأكد إنه كل إشي شغّال
+streamlit run app.py         # بيشغّل التطبيق
 ```
+
+إعادة إنتاج النتائج:
+
+```bash
+python src/make_split.py            # مرة وحدة بس، والـ split جاهز أصلًا
+python src/nour_knn_verify.py       # KNN من الصفر مقابل sklearn
+python src/nour_exp1_scaling.py     # التجربة 1
+python src/nour_exp2_features.py    # التجربة 2
+```
+
+> ⚠️ **لا تشغّلي `src/smoke_test.py`** بعد ما انحفظ الموديل النهائي، لأنه بيكتب موديل مؤقت فوق `models/model.joblib`.
 
 ## هيكل المشروع
 
 ```
+app.py               تطبيق Streamlit
 data/raw/            الداتا الأصلية، ما بتنعدّل
 data/processed/      train.csv و test.csv (ثابتين، ما حدا يغيّرهم)
 src/config.py        الإعدادات المشتركة: SEED، أسماء الأعمدة، تكلفة الأخطاء
 src/make_split.py    بيعمل الـ split
 src/preprocessing.py load_train() و load_test() و build_preprocessor()
 src/evaluate.py      evaluate() و best_threshold()
-src/smoke_test.py    اختبار سريع، وبيحفظ موديل مؤقت للتطبيق
-models/              model.joblib و threshold.json
-docs/                تعريف المشكلة وسجل التجارب
+src/smoke_test.py    اختبار الإعداد المبدئي (بيكتب موديل مؤقت)
+src/nour_*.py        KNN من الصفر، التجربة 1، التجربة 2
+src/tasneem_*.py     الموديلات، التجارب 3 و4 و5
+notebooks/           الـ EDA
+models/              الموديل النهائي (model.joblib) والـ threshold (threshold.json)
+docs/                تعريف المشكلة، الـ data dictionary، سجل التجارب، الرسومات
 ```
 
 ## قواعد الشغل
@@ -54,19 +68,19 @@ print(evaluate(y, score))
 
 ## توزيع الشغل
 
-**نور** (ملفات `src/nour_*.py` و`app.py`):
+**نور** (ملفات `src/nour_*.py` و`notebooks/nour_eda.ipynb` و`app.py`):
 - EDA مفصّل وملف `docs/data_dictionary.md`
 - KNN من الصفر بـ NumPy ومقارنته مع sklearn
-- التجربة 1: raw مقابل scaled، باستخدام `build_preprocessor(scale=False)`
-- التجربة 2: feature selection أو PCA، وبتقدري تمرري قوائم features مختلفة لـ `build_preprocessor`
-- تطبيق Streamlit: بيقرأ `models/model.joblib` و`models/threshold.json`
+- التجربة 1: raw مقابل scaled
+- التجربة 2: feature selection أو PCA
+- تطبيق Streamlit
 
 **تسنيم** (ملفات `src/tasneem_*.py`):
 - الـ baseline والموديلات الخمسة
 - التجربة 3: ضبط الـ hyperparameters وunder/overfitting
-- التجربة 4: المقاييس واختيار الـ threshold بـ `best_threshold()` على بيانات الـ validation
+- التجربة 4: المقاييس واختيار الـ threshold
 - التجربة 5: اختبار التحمّل
-- تحليل الأخطاء، وبالآخر بتحفظ الموديل النهائي فوق `models/model.joblib` و`models/threshold.json`
+- تحليل الأخطاء واختيار الموديل النهائي (Random Forest، threshold = 0.18)
 
 ## نتائج الإعداد المبدئي (5-fold CV على التدريب، threshold = 0.5)
 
