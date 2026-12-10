@@ -621,3 +621,4 @@ The exported model size is approximately 1,275.75 KB.
 - `src/tasneem_final_model.py`
 
 **Execution status:** Final model export and verification completed successfully. Application integration testing remains pending.
+| 2026-12-10 | Nour | KNN from scratch | KNNScratch vs sklearn KNeighborsClassifier (brute, Euclidean), same scaled inputs, train split 80/20 into train/validation, k = 1, 5, 15 | Predictions match 100% (k=1), 99.91% (k=5), 100% (k=15). All score differences are ties at the k-th neighbour distance | Yes | Mine is about 50x slower (Python loop over samples). Ties come from duplicate rows found in EDA |
